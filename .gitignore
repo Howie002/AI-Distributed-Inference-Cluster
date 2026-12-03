@@ -34,3 +34,8 @@ litellm/proxy.log
 # OS
 .DS_Store
 Thumbs.db
+
+# Keys and local settings: never commit (keep .env.example for key names only)
+.env
+.env.*
+!.env.example
