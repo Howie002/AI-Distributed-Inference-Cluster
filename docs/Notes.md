@@ -1263,3 +1263,13 @@ When the Snowflake AI app (Streamlit) is ready to deploy:
 - Connect to Ollama via `nginx-ollama` upstream (:11434) - same as OpenWebUI
 
 ---
+
+## 2026-11-19 - News and updates: standing requirement
+
+Every change a staff member can see or feel gets a plain-English entry in the dashboard's **News and updates** tab (`/news`), in the same session as the work, alongside the Help Center manual update.
+
+- **When:** a new or changed screen, button, workflow, default, report number or permission; a new tool; a fix people noticed. Back-end-only changes with no visible effect need no entry.
+- **How:** `node ~/Documents/"Foundation AI Projects"/foundation-ai-dashboard/scripts/news-add.mjs --tool <toolId> --topic "..." --headline "..." --body "1 to 3 plain sentences" [--help <toolId>/<page>] [--image shot.png --caption "..."]`. It saves a draft; an admin publishes it under Admin > News. Write for the people who use the tool (what they can do now), no jargon, no commit hashes, no em dashes. Add a picture when the change is visual (blur donor and personal data, look at it first).
+- **Only live work:** record it once it is deployed, not while it is merely built.
+- **Help Center too:** if this tool has no manual in `foundation-ai-dashboard/content/wiki/<toolId>/` yet, build one in the same session and link it from the entry with `--help`.
+- The weekly job `scripts/news-draft.mjs` drafts entries from git history as a backstop; it does not replace writing the entry yourself.

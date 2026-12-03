@@ -42,6 +42,12 @@ LIBRARY_PATH        = Path(__file__).parent / "model_library.json"
 STACK_CONFIGS_PATH  = REPO_ROOT / "stack_configs.json"
 NODE_CONFIG_PATH    = REPO_ROOT / "node_config.json"
 PROXY_CONFIG_PATH   = REPO_ROOT / "litellm" / "cluster_config.yaml"
+# Hand-maintained model entries (engines the agent does not launch, e.g. a llama.cpp server). Appended to
+# every regenerated cluster_config.yaml, so they survive the agent rewrites. Optional file.
+STATIC_MODELS_PATH  = REPO_ROOT / "litellm" / "static_models.yaml"
+# vLLM served name -> name the proxy lists. The old served name stays accepted
+# as a hidden router alias so consumers that hardcode it keep working.
+PROXY_DISPLAY_NAMES = {"gemma-4-26b-a4b-nvfp4": "Foundation 26b Lite"}
 PROXY_PID_FILE      = REPO_ROOT / "litellm" / ".proxy_pid"
 PROXY_START_SH      = REPO_ROOT / "litellm" / "start_proxy.sh"
 HF_CACHE            = Path.home() / ".cache" / "huggingface" / "hub"
@@ -405,6 +411,36 @@ def _http_delete(url: str, headers: dict = {}) -> bool:
         return False
 
 
+def _static_model_entries() -> list[str]:
+    """The `- model_name:` blocks of litellm/static_models.yaml, ready to append to the generated model_list.
+
+    The file holds a `model_list:` of LiteLLM entries written by hand. It is read as text (same 2-space
+    layout the generator writes), so no YAML dependency is needed. A missing or unreadable file adds nothing.
+    """
+    try:
+        text = STATIC_MODELS_PATH.read_text()
+    except OSError:
+        return []
+    blocks: list[str] = []
+    cur: list[str] = []
+    in_list = False
+    for line in text.splitlines():
+        if not in_list:
+            in_list = line.strip() == "model_list:"
+            continue
+        if line.startswith("  - "):
+            if cur:
+                blocks.append("\n".join(cur))
+            cur = [line]
+        elif cur and (line.startswith("    ") or not line.strip()) :
+            cur.append(line)
+        elif line and not line.startswith(" ") and not line.startswith("#"):
+            break           # next top-level key
+    if cur:
+        blocks.append("\n".join(cur).rstrip())
+    return blocks
+
+
 def _proxy_write_and_restart(
     extra_add: Optional[dict] = None,
     remove_served: Optional[str] = None,
@@ -476,17 +512,24 @@ def _proxy_write_and_restart(
             if "embed" in served_name.lower():
                 params += "\n      encoding_format: float"
             entries.append(
-                f"  - model_name: {served_name}\n"
+                f"  - model_name: {PROXY_DISPLAY_NAMES.get(served_name, served_name)}\n"
                 f"    litellm_params:\n"
                 f"{params}"
             )
 
+        entries.extend(_static_model_entries())
         model_list = ("\n".join(entries)) if entries else "  []"
         # Only write a list block when there are entries
         if entries:
             model_block = f"model_list:\n{model_list}"
         else:
             model_block = "model_list: []"
+
+        alias_lines = "".join(
+            f"    {old}: {new}\n" for old, new in PROXY_DISPLAY_NAMES.items()
+            if any(sn == old for sn, _, _ in seen)
+        )
+        alias_block = f"  model_group_alias:\n{alias_lines}" if alias_lines else ""
 
         config_text = (
             "# Cluster LiteLLM proxy config.\n"
@@ -503,7 +546,8 @@ def _proxy_write_and_restart(
             # > router 150 > vLLM. Streaming (Coach voice, Chat) is unaffected
             # in feel — this is a total-request cap, not time-to-first-token.
             "  timeout: 150\n"
-            "  retry_after: 5\n\n"
+            "  retry_after: 5\n"
+            f"{alias_block}\n"
             "litellm_settings:\n"
             "  drop_params: true\n"
             "  request_timeout: 600\n\n"

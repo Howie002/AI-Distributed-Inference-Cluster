@@ -39,3 +39,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Shadow proxy test run (generated)
+shadow.log
+shadow.yaml

@@ -77,7 +77,7 @@ GPU load dashboards, uptime monitoring, cost tracking, snapshot cadence, model m
 - Foundation IT/IS - Jose and team (network, security, VM provisioning)
 
 ## Related Projects
-- [Foundation Snowflake AI](../Foundation Snowflake AI/Overview.md) - first major workload targeting Z Workstation
+- [Foundation Snowflake AI](../Salesforce Agent Chat Integration/Overview.md) - first major workload targeting Z Workstation
 - [Foundation Secure Chat](../Foundation Secure Chat/Overview.md) - primary app service running on infrastructure
 - *Foundation Way Coach - archived 2026-04-20*
 - *HP Z Workstation Pilot - merged into this project's Hardware section (2026-04-27); standalone folder removed*
