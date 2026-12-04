@@ -412,6 +412,22 @@ The v1 analytics tab ships with per-node 1-minute sampling, DuckDB aggregation, 
 
 ---
 
+## Phase: Modernization
+Dates: 2027-01-11 to 2027-01-22 · Status: planned
+
+Bring the cluster up to the standard the rest of the fleet has moved to. The model serving (vLLM workers and the LiteLLM router) stays and gets upgraded with locked versions; the custom dashboard and control agent become a proper fleet app. Week 1 (Jan 11-15) settles the starting point and the plan; week 2 (Jan 18-22) does the work. Jan 18 is MLK Day.
+
+- [ ] Settle the 9 unmerged dev commits #Modernization @ahowerton@txamfoundation.com start:2027-01-11 due:2027-01-12 :: Keep the VRAM-reclaim fix and the embedding mode flag. Decide on Higgs Audio (Voicebox replaced it) and on turning off the watchdog's auto-restart before anything merges to main.
+- [ ] Write the modernization plan and scope #Modernization @ahowerton@txamfoundation.com start:2027-01-11 due:2027-01-15 :: Current-state audit, what gets upgraded versus rebuilt, and the order of work. Add it to Notes.md.
+- [ ] Lock vLLM and LiteLLM versions and test the upgrade on one node #Modernization #Infrastructure @cnerren@txamfoundation.com start:2027-01-11 due:2027-01-15 :: requirements.txt only sets minimums today, so each install can differ. Pick tested versions, upgrade one node, check the models and router still serve.
+- [ ] Restrict what the dashboard (:3005) and agent (:5000) listen to #Modernization #Infrastructure @cnerren@txamfoundation.com start:2027-01-11 due:2027-01-15 :: Both listen on every address with no sign-in check. Limit them to the VM and cluster nodes.
+- [ ] Make the dashboard and agent a fleet app #Modernization @ahowerton@txamfoundation.com start:2027-01-18 due:2027-01-22 :: Sign-in gate, keys from the shared key store, and the app setup from the Modularity Project's Development Guide.
+- [ ] Decide where Voicebox lives #Modernization @ahowerton@txamfoundation.com start:2027-01-18 due:2027-01-22 :: Fold Voicebox and its failover proxy into the cluster project, or connect them properly as a separate service.
+- [ ] Roll the locked versions out to every node #Modernization #Infrastructure @cnerren@txamfoundation.com start:2027-01-18 due:2027-01-22 :: Death Star 2, Lone Starr and the Nano. Refresh node.sh and setup.sh so a new node comes up on the same versions.
+- [ ] Move runtime files out of the repo #Modernization #Infrastructure @cnerren@txamfoundation.com start:2027-01-18 due:2027-01-22 :: shadow.log, shadow.yaml and logs/ sit at the repo root; move them to a data folder outside git.
+
+---
+
 ## Phase: Phase 2 - Automation
 Status: planned
 
