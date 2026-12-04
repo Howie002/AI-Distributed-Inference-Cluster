@@ -144,22 +144,23 @@ RTX Pro 6000 Blackwell cards provide substantially more GPU memory than the DGX 
 > **Created:** 2026-03-05
 > **Last Updated:** 2026-07-17
 
-<!-- pm-dashboard:team:start -->
-## Project team (PM Dashboard)
-
-The people authorized to change this project and its notes.
-
-*Maintained by the PM Dashboard. Change it there; edits inside this section are overwritten. Last written 2026-09-29 by ahowerton@txamfoundation.com.*
-
-| Name | Role | Email |
-|---|---|---|
-| Andrew Howerton | Project lead | ahowerton@txamfoundation.com |
-| Dominic Ferrara | Developer | dferrara@txamfoundation.com |
-<!-- pm-dashboard:team:end -->
-
 ## Report
 
 - **Report Category:** infrastructure
 - **Report Audience:** department
 - **Report Blurb:** In-house, multi-node GPU hardware plus the router/control software running Foundation’s own AI models.
 - **Why it matters:** Runs every other tool on this page without per-query API costs or donor data ever leaving Foundation hardware.
+
+<!-- pm-dashboard:team:start -->
+## Project team (PM Dashboard)
+
+The people authorized to change this project and its notes.
+
+*Maintained by the PM Dashboard. Change it there; edits inside this section are overwritten. Last written 2026-12-04 by ahowerton@txamfoundation.com.*
+
+| Name | Role | Email |
+|---|---|---|
+| Andrew Howerton | Project lead | ahowerton@txamfoundation.com |
+| Cody Nerren | Developer | cnerren@txamfoundation.com |
+| Dominic Ferrara | Developer | dferrara@txamfoundation.com |
+<!-- pm-dashboard:team:end -->
