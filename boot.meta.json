@@ -1,5 +1,5 @@
 {
-  "key": "llm-proxy",
+  "key": "inference-cluster",
   "name": "Cluster LLM control plane (agent :5000 + LiteLLM proxy :4000)",
   "command": "bash boot.sh",
   "port": 4000,
