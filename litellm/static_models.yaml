@@ -2,10 +2,26 @@
 # regenerated cluster_config.yaml (agent/agent.py, _static_model_entries), so they survive its rewrites.
 # Same 2-space layout as cluster_config.yaml. After editing: curl -X POST http://127.0.0.1:5000/proxy/sync
 # (MiniMax-M3.1-Flash test entry removed 2026-11-09 - no longer part of testing.)
+# (Foundation 600B entry, deepseek-v4.1-flash on Nano 1 10.2.35.30, removed 2026-12-14.)
+# Foundation MOE Gen 2 added 2026-12-14: served directly by Nano 2 (Lone Starr) on :8040, not launched by the agent.
+# 2026-12-15: second copy on Death Star 2 (10.2.35.21:8040, same GGUF), same model_name so LiteLLM spreads load and fails over.
+# Death Star 2 listed first on purpose (2026-12-15, Andrew): ~2x faster, and least-busy picks the first entry when both are idle.
+# 2026-12-15: thinking OFF by default (gemma never thought; small max_tokens budgets came back empty). A request that sends its own
+# chat_template_kwargs.enable_thinking wins (tested). Picture calls ask for true: off, the model sometimes writes its reasoning into the answer.
 model_list:
-  - model_name: Foundation 600B
+  - model_name: Foundation MOE Gen 2
     litellm_params:
-      model: openai/deepseek-v4.1-flash
-      api_base: http://10.2.35.30:8000/v1
+      model: openai/Foundation MOE Gen 2
+      api_base: http://10.2.35.21:8040/v1
       api_key: none
-
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false
+  - model_name: Foundation MOE Gen 2
+    litellm_params:
+      model: openai/Foundation MOE Gen 2
+      api_base: http://10.2.35.31:8040/v1
+      api_key: none
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false
